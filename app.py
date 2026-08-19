@@ -6,24 +6,31 @@ import requests
 API_KEY = "fa2e33f47536408f964fcbffebd81214"
 
 
+import requests
+
+
 def fetch_poster(movie_id):
 
-    url = f"https://api.themoviedb.org/3/movie/{movie_id}?api_key={API_KEY}&language=en-US"
+    try:
 
-    response = requests.get(url)
+        url = f"https://api.themoviedb.org/3/movie/{movie_id}?api_key={API_KEY}&language=en-US"
 
-    if response.status_code != 200:
+        response = requests.get(url, timeout=10)
+
+        if response.status_code != 200:
+            return None
+
+        data = response.json()
+
+        poster_path = data.get("poster_path")
+
+        if poster_path:
+            return f"https://image.tmdb.org/t/p/w500{poster_path}"
+
         return None
 
-    data = response.json()
-
-    poster_path = data.get("poster_path")
-
-    if poster_path:
-        return f"https://image.tmdb.org/t/p/w500{poster_path}"
-
-    return None
-
+    except Exception:
+        return None
 
 def recommend(movie):
 
@@ -48,9 +55,9 @@ def recommend(movie):
             movies.iloc[i[0]].title
         )
 
-        recommended_movie_posters.append(
-            fetch_poster(movie_id)
-        )
+        poster = fetch_poster(movie_id)
+
+        recommended_movie_posters.append(poster)
 
     return recommended_movie_names, recommended_movie_posters
 
